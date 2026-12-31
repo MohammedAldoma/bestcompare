@@ -1,15 +1,29 @@
+import {
+  onRequestPost,
+  onRequestOptions,
+} from "./functions/api/generate-comparison.js";
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
-    // 1. معالجة طلبات البحث / API
     if (url.pathname === "/api/generate-comparison") {
-      // ... (نفس كود معالجة Gemini الذي كتبناه سابقاً) ...
-      // تأكد من وجود هذا الجزء كاملاً
+      if (request.method === "OPTIONS") {
+        return onRequestOptions();
+      }
+      if (request.method === "POST") {
+        return onRequestPost({
+          request,
+          env,
+          waitUntil: ctx.waitUntil.bind(ctx),
+        });
+      }
+      return new Response(JSON.stringify({ error: "Method not allowed" }), {
+        status: 405,
+        headers: { "Content-Type": "application/json" },
+      });
     }
 
-    // 2. توجيه باقي الطلبات: إذا كان الملف موجوداً في dist سيتم تقديمه،
-    //    وإذا لم يكن موجوداً (مثل روابط React) سيتم تقديم index.html
     return env.ASSETS.fetch(request);
   },
 };
