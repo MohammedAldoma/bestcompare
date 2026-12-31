@@ -1,0 +1,6 @@
+{
+  "name": "أفضل مقارنة | BestCompare",
+  "description": "موقع مراجعات ومقارنات احترافي باللغة العربية والإنجليزية مع محرك توليد تلقائي عبر Gemini، وبيانات JSON-LD منظمة، وإدارة روابط العمولة وتتبع النقرات.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

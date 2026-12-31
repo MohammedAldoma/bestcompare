@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BestCompare – Independent 2026 Product Reviews & Comparisons</title>
+    <meta
+      name="description"
+      content="Compare the best products of 2026 across 12 languages with structured specs, honest pros and cons, buying guides, and live Gemini-powered comparisons."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BestCompare" />
+    <meta property="og:title" content="BestCompare – Independent 2026 Product Reviews & Comparisons" />
+    <meta
+      property="og:description"
+      content="Compare the best products of 2026 across 12 languages with structured specs, honest pros and cons, and buying guides."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="BestCompare – Independent 2026 Product Reviews & Comparisons" />
+    <meta
+      name="twitter:description"
+      content="Global multilingual product comparison platform with structured Schema.org SEO and live comparison generation."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('bestcompare_state_v1');
+          var theme = 'system';
+          var lang = 'en';
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && parsed.theme) theme = parsed.theme;
+            if (parsed && parsed.language) lang = parsed.language;
+          }
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var isDark = theme === 'dark' || (theme === 'system' && prefersDark);
+          if (isDark) document.documentElement.classList.add('dark');
+          document.documentElement.lang = lang;
+          document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        } catch (e) {}
+      })();
+    </script>
+    <script id="bc-jsonld" type="application/ld+json">{}</script>
+  </head>
+  <body class="bg-slate-50 dark:bg-[#071120] text-slate-900 dark:text-slate-100 antialiased selection:bg-blue-100 dark:selection:bg-blue-900/60 selection:text-blue-950 dark:selection:text-blue-100">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
