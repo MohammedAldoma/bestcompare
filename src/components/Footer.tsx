@@ -1,8 +1,12 @@
-import { useRef } from 'react';
-import { getUiStrings } from '../i18n/translations';
-import type { ComparisonPage, Language, PageId } from '../types/comparison';
-import { getEffectiveArticleLang, getTextDir, pickText } from '../types/comparison';
-import { getLegalFooterNav, getPrimaryNav } from '../utils/i18n';
+import { useRef } from "react";
+import { getUiStrings } from "../i18n/translations";
+import type { ComparisonPage, Language, PageId } from "../types/comparison";
+import {
+  getEffectiveArticleLang,
+  getTextDir,
+  pickText,
+} from "../types/comparison";
+import { getLegalFooterNav, getPrimaryNav } from "../utils/i18n";
 
 interface FooterProps {
   lang: Language;
@@ -48,13 +52,16 @@ export function Footer({
         <div className="min-w-0 space-y-3">
           <button
             type="button"
-            onClick={() => onNavigate('home')}
+            onClick={() => onNavigate("home")}
             className="text-xl font-bold text-white tracking-tight break-words text-start cursor-pointer hover:text-blue-300 transition-colors"
           >
             {s.brand}
           </button>
           <p className="text-sm leading-relaxed text-slate-300/90 break-words">
             {s.disclosureBanner}
+          </p>
+          <p className="text-xs leading-relaxed text-slate-400 break-words border-t border-slate-800/80 pt-3">
+            As an Amazon Associate, I earn from qualifying purchases.
           </p>
         </div>
 
@@ -111,16 +118,19 @@ export function Footer({
                     lang={effLang}
                     onClick={() => {
                       onSelectComparison(comp.id);
-                      onNavigate('comparison');
+                      onNavigate("comparison");
                     }}
                     className={`text-start transition-colors cursor-pointer break-words line-clamp-2 max-w-full ${
                       comp.id === activeComparisonId
-                        ? 'text-emerald-300 font-medium'
-                        : 'text-slate-300 hover:text-white'
+                        ? "text-emerald-300 font-medium"
+                        : "text-slate-300 hover:text-white"
                     }`}
                   >
-                    {pickText(effLang, comp.shortCategory, comp.shortCategoryEn) ||
-                      pickText(effLang, comp.title, comp.titleEn)}
+                    {pickText(
+                      effLang,
+                      comp.shortCategory,
+                      comp.shortCategoryEn,
+                    ) || pickText(effLang, comp.title, comp.titleEn)}
                   </button>
                 </li>
               );
@@ -144,7 +154,7 @@ export function Footer({
           </span>
           <button
             type="button"
-            onClick={() => onNavigate('disclosure')}
+            onClick={() => onNavigate("disclosure")}
             className="text-slate-400 hover:text-slate-200 transition-colors cursor-pointer break-words"
           >
             {s.footerDisclosure}
