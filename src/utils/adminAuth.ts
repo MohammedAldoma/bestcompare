@@ -2,7 +2,7 @@ export const ADMIN_PIN_STORAGE_KEY = "bestcompare_admin_pin_hash_v1";
 
 // SHA-256 digest of the salted default PIN; plaintext is never stored or displayed.
 const DEFAULT_PIN_HASH =
-  "134936229631f3eb34db9895cf7a63330f84de9da04f4c194b7200df2dc8aebd";
+  "06203eec6b4486da1a952308d8ee34c7cbcd19b3bbdbadc2d7bd4b029dcf621d";
 
 const PIN_SALT_PREFIX = "bestcompare-pin:";
 
