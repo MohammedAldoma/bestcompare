@@ -8,3 +8,6 @@ directory = "./dist"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
 run_worker_first = ["/api/*"]
+[[kv_namespaces]]
+binding = "COMPARISONS_KV"
+id ="e940796683a14b768b2cd45e628065f9"
