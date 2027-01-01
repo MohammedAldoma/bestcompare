@@ -358,7 +358,7 @@ test("exported HTML, JSON-LD, sitemap.xml, and robots.txt strip internal/preview
 
 test("verifyAdminPin validates hashed default PIN and rejects wrong values", async () => {
   assert.equal(await verifyAdminPin("magnum2020x2"), true);
-  assert.equal(await verifyAdminPin("0000"), false);
+  assert.equal(await verifyAdminPin("000000000000"), false);
   assert.equal(await verifyAdminPin(""), false);
 });
 
