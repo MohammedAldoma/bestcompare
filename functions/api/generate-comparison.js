@@ -89,10 +89,15 @@ function normalizeComparison(parsed, query) {
   const rawCols = Array.isArray(obj.comparisonColumns)
     ? obj.comparisonColumns
     : [];
+
+  const originalColKeys = Array.from({ length: 4 }, (_, i) => {
+    const col = rawCols[i] && typeof rawCols[i] === "object" ? rawCols[i] : {};
+    return typeof col.key === "string" && col.key.trim() ? col.key.trim() : "";
+  });
+
   const comparisonColumns = Array.from({ length: 4 }, (_, i) => {
     const col = rawCols[i] && typeof rawCols[i] === "object" ? rawCols[i] : {};
     return {
-      // Using numeric strings ("0".."3") works whether UI accesses specs[i] or specs[col.key]
       key: String(i),
       label: asString(col.label, `Spec ${i + 1}`),
     };
@@ -113,11 +118,22 @@ function normalizeComparison(parsed, query) {
     ) {
       specsSource = Object.values(specsSource);
     }
-    const specs = ensureStringArray(
+
+    const specsArray = ensureStringArray(
       specsSource,
       4,
       (idx) => `${comparisonColumns[idx]?.label || `Spec ${idx + 1}`}: N/A`,
     );
+
+    // Build specs map covering numeric keys ("0".."3"), column label, and original Gemini key
+    const specsMap = {};
+    specsArray.forEach((val, idx) => {
+      const col = comparisonColumns[idx];
+      specsMap[String(idx)] = val;
+      if (col?.label) specsMap[col.label] = val;
+      const origKey = originalColKeys[idx];
+      if (origKey) specsMap[origKey] = val;
+    });
 
     const priceDisplay = asString(
       p.priceDisplay ?? p.priceUSD ?? p.price,
@@ -157,7 +173,7 @@ function normalizeComparison(parsed, query) {
         (idx) => `Strong advantage #${idx + 1}`,
       ),
       cons: ensureStringArray(p.cons, 3, (idx) => `Trade-off #${idx + 1}`),
-      specs,
+      specs: specsMap,
       imageQuery: asString(p.imageQuery, `${name} product photo`),
       imageUrl: asString(p.imageUrl, ""),
       affiliatePlaceholder: asString(p.affiliatePlaceholder, "Check Price"),
@@ -276,10 +292,10 @@ Return STRICT JSON ONLY (no markdown, no code fences, no explanations) with this
   "badgeLabel": "string (e.g. 2026 Top 5)",
   "conclusion": "string (2-3 sentences)",
   "comparisonColumns": [
-    { "key": "0", "label": "Spec Label 1" },
-    { "key": "1", "label": "Spec Label 2" },
-    { "key": "2", "label": "Spec Label 3" },
-    { "key": "3", "label": "Spec Label 4" }
+    { "key": "spec1", "label": "Spec Label 1" },
+    { "key": "spec2", "label": "Spec Label 2" },
+    { "key": "spec3", "label": "Spec Label 3" },
+    { "key": "spec4", "label": "Spec Label 4" }
   ],
   "products": [
     {
@@ -323,8 +339,8 @@ Return STRICT JSON ONLY (no markdown, no code fences, no explanations) with this
 
 CRITICAL RULES:
 - Exactly 5 products in "products".
-- "comparisonColumns" MUST have exactly 4 items with keys "0", "1", "2", "3".
-- Each product's "specs" MUST be an array of exactly 4 strings matching the 4 comparisonColumns in order.
+- "comparisonColumns" MUST have exactly 4 items with meaningful lowercase keys and labels.
+- Each product's "specs" MUST be an array of exactly 4 concrete string values matching the 4 comparisonColumns in order (never empty or "—").
 - Each product MUST have exactly 4 pros and 3 cons.
 - "faqs" MUST have exactly 5 objects with "question" and "answer".
 - "buyingGuide.mistakes" MUST have exactly 5 strings; "buyingGuide.checklist" MUST have exactly 4 strings.
@@ -389,7 +405,7 @@ export async function onRequestPost(context) {
   const slug = slugify(query);
 
   const cacheKey = new Request(
-    `https://cache.bestcompare.internal/v2/${language}/${encodeURIComponent(slug)}`,
+    `https://cache.bestcompare.internal/v4/${language}/${encodeURIComponent(slug)}`,
     { method: "GET" },
   );
   const cache = typeof caches !== "undefined" ? caches.default : null;
@@ -414,8 +430,6 @@ export async function onRequestPost(context) {
     }
   }
 
-  // gemini-helium works on the free tier and supports generateContent + thinkingLevel.
-  // Can be overridden with GEMINI_MODEL env var if needed (e.g. gemini-2.5-flash).
   const model = env.GEMINI_MODEL || "gemini-helium";
   const supportsThinkingLevel =
     model.includes("helium") ||
@@ -440,7 +454,6 @@ export async function onRequestPost(context) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          // Sending API key in header works for both new AQ. Auth keys and legacy AIza keys
           "x-goog-api-key": apiKey,
         },
         body: JSON.stringify({
@@ -499,7 +512,6 @@ export async function onRequestPost(context) {
     const candidate = geminiJson?.candidates?.[0];
     const parts = candidate?.content?.parts || [];
 
-    // Filter out thought parts if any are present
     const rawText = parts
       .filter((p) => p && p.thought !== true && typeof p.text === "string")
       .map((p) => p.text)
